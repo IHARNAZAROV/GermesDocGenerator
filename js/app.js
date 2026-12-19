@@ -1296,7 +1296,7 @@ document.addEventListener('change', (e) => {
   saveAppSettings();
 
   // Тост для шаблонов, генерирующих по одному файлу на собственника
-  const MULTI_FILE_TEMPLATES = ['soglasie-obrabotka', 'doverennost-pnd'];
+  const MULTI_FILE_TEMPLATES = ['soglasie-obrabotka', 'doverennost-pnd', 'zapros-pnd'];
   if (e.target.checked) {
     const matchedTemplate = MULTI_FILE_TEMPLATES.find(
       key => e.target.closest(`.tpl-item[data-template="${key}"]`)
@@ -2159,7 +2159,45 @@ const TEMPLATE_REGISTRY = {
   'raspiska-klyuchi':   { label: 'Расписка в получении ключей',                                                          generate: makeGenerate('raspiska-klyuchi') },
   'reklama':            { label: 'Договор на оказание рекламных услуг',                                                  generate: makeGenerate('reklama') },
   'rastorzhenie':       { label: 'Соглашение о расторжении',                                                             generate: makeGenerate('rastorzhenie') },
-  'zapros-pnd':         { label: 'Запрос на ПНД',                                                                        generate: makeGenerate('zapros-pnd') },
+  'zapros-pnd': {
+    label: 'Запрос на ПНД',
+    // Для каждого собственника создаём отдельный запрос с данными только этого собственника.
+    generate: async function(outputDir, options) {
+      const baseData = buildPlaceholderData();
+      const ownerKeys = getActiveOwners();
+      const results = [];
+      const fileNameCounts = new Map();
+
+      for (const ownerKey of ownerKeys) {
+        const owner = baseData[ownerKey];
+        const ownerName = owner.lastName || owner.fullName || ownerKey;
+        const normalizedName = ownerName.toLocaleLowerCase('ru');
+        const occurrence = (fileNameCounts.get(normalizedName) || 0) + 1;
+        fileNameCounts.set(normalizedName, occurrence);
+        const duplicateSuffix = occurrence > 1 ? ` (${occurrence})` : '';
+        const outName = `Запрос на ПНД — ${ownerName}${duplicateSuffix}.docx`;
+
+        // Шаблон запроса выводит собственников из owner1, owner2 и owner3.
+        // В каждом отдельном файле оставляем активным только выбранного собственника.
+        const data = {
+          ...baseData,
+          owner1: owner,
+          owner2: { ...baseData.owner2, fullName: '' },
+          owner3: { ...baseData.owner3, fullName: '' },
+        };
+        const result = await window.electronAPI.generateDocument(
+          'zapros-pnd', data, outputDir, { ...options, outOverride: outName }
+        );
+        results.push({
+          result,
+          outName,
+          label: `Запрос на ПНД — ${owner.initials || ownerName}`,
+        });
+      }
+
+      return { _multiFile: true, results };
+    },
+  },
   'zapros-rsc':         { label: 'Запрос в РСЦ (Справка)',                                                              generate: makeGenerate('zapros-rsc') },
   'zapros-rsc-privat':  { label: 'Запрос в РСЦ (Приватизация)',                                                          generate: makeGenerate('zapros-rsc-privat') },
   'soglasie-obrabotka': {
