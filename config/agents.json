@@ -72,6 +72,24 @@
       "attestationExpiry": "17.02.2031",
       "cardNumber": "АВ 0028485",
       "cardDate": "26.06.2026"
+    },
+    {
+      "id": "fetisova",
+      "matchKeys": ["фетисова", "fetisova"],
+      "lastName": "Фетисова",
+      "firstName": "Светлана",
+      "middleName": "Васильевна",
+      "fullName": "Фетисова Светлана Васильевна",
+      "initials": "Фетисова С.В.",
+      "position": "Риэлтер",
+      "photo": "assets/sviatlana-fiatsisava.webp",
+      "phone": "",
+      "email": "",
+      "attestationNumber": "2810",
+      "attestationDate": "10.06.2026",
+      "attestationExpiry": "10.06.2031",
+      "cardNumber": "AB0029121",
+      "cardDate": "17.12.2026"
     }
   ]
 }
